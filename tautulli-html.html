@@ -186,6 +186,9 @@ async function exportCsv() {
 
   try {
     while (true) {
+      // grouping 0 = one row per sitting. A film resumed later is finished only in
+      // its last sitting (Tautulli only groups a resume that starts further in), so
+      // that row carries the watched status and the date.
       const params = { user_id: userId, media_type: "movie", grouping: 0, include_activity: 0, length: pageSize, start: offset };
       const s = $("start").value;
       const e = $("end").value;

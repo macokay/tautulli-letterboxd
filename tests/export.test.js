@@ -116,3 +116,16 @@ test("falls back to the stopped time when date is missing", () => {
   const row = { title: "Old", year: 2000, stopped: at("2026-02-03T20:00:00+01:00"), watched_status: 1 };
   assert.equal(lines(buildExport([row], false).csv)[1], '"Old",2000,2026-02-03');
 });
+
+test("a film watched in two sittings is exported once, on the day it was finished", () => {
+  // Tautulli lists the newest row first. The first sitting stopped halfway.
+  const out = buildExport(
+    [
+      film("Heat", 1995, "2026-06-02T21:00:00+02:00", 1),
+      film("Heat", 1995, "2026-06-01T20:00:00+02:00", 0.5),
+    ],
+    false
+  );
+  assert.deepEqual(lines(out.csv), ["Title,Year,WatchedDate", '"Heat",1995,2026-06-02']);
+  assert.equal(out.skippedUnfinished, 1);
+});

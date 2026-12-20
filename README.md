@@ -103,6 +103,7 @@ Download [`tautulli-html.html`](https://github.com/macokay/tautulli-letterboxd/b
 ## Known Limitations
 
 - **Movies only** — TV shows and other media types are not exported
+- **Several sittings** — a film you paused and finished later is exported once, on the day you finished it
 - **Finished films only** — plays that Tautulli does not count as watched are skipped, and the result message says how many. The limit follows Tautulli's own setting under Settings → General → Watched Percent
 - **No ratings or reviews** — Tautulli does not store this data
 - **Title matching** — Letterboxd matches by title and year; mismatches may occur for foreign-language or alternate titles
