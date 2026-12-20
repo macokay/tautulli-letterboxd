@@ -1,7 +1,3 @@
-<p align="center">
-  <!-- ⚠️ MISSING: Project logo (recommended 120x120px PNG with transparent background) -->
-</p>
-
 <h1 align="center">Tautulli → Letterboxd</h1>
 
 <p align="center">
@@ -15,7 +11,7 @@
   <img src="https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white" alt="HTML5" />
   <img src="https://img.shields.io/badge/Vanilla%20JS-F7DF1E?logo=javascript&logoColor=black" alt="Vanilla JS" />
   <a href="https://github.com/macokay/tautulli-letterboxd/blob/main/LICENSE">
-    <img src="https://img.shields.io/badge/License-Non--Commercial-blue.svg" alt="License" />
+    <img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License" />
   </a>
 </p>
 
@@ -32,6 +28,7 @@
 - **One-click CSV export** — generates a Letterboxd-compatible CSV (`Title`, `Year`, `WatchedDate`)
 - **User selection** — pick any Plex user from your Tautulli instance
 - **Date range filtering** — export everything or just a specific period
+- **Finished films only** — a film counts once Tautulli marks it as watched, so a few minutes of a film you turned off are not logged
 - **Duplicate removal** — automatically removes same-day duplicates; optional toggle to keep only the first watch of each film
 - **Fully client-side** — runs entirely in your browser; your API key never leaves your machine
 - **Zero dependencies** — a single HTML file, no build tools, no frameworks
@@ -51,8 +48,8 @@
 
 ### Automatic
 
-1. Download the latest `tautulli-html.html` from [GitHub Releases](https://github.com/macokay/tautulli-letterboxd/releases).
-2. Open the file in any modern browser.
+1. Open [`tautulli-html.html`](https://github.com/macokay/tautulli-letterboxd/blob/main/tautulli-html.html) on GitHub and choose **Download raw file**.
+2. Open the downloaded file in any modern browser.
 
 ### Manual
 
@@ -99,13 +96,15 @@ Generates a CSV file compatible with [Letterboxd import](https://letterboxd.com/
 
 ## Updating
 
-Download the latest release from [GitHub Releases](https://github.com/macokay/tautulli-letterboxd/releases) and replace the existing file.
+Download [`tautulli-html.html`](https://github.com/macokay/tautulli-letterboxd/blob/main/tautulli-html.html) again and replace the existing file.
 
 ---
 
 ## Known Limitations
 
 - **Movies only** — TV shows and other media types are not exported
+- **Several sittings** — a film you paused and finished later is exported once, on the day you finished it
+- **Finished films only** — plays that Tautulli does not count as watched are skipped, and the result message says how many. The limit follows Tautulli's own setting under Settings → General → Watched Percent
 - **No ratings or reviews** — Tautulli does not store this data
 - **Title matching** — Letterboxd matches by title and year; mismatches may occur for foreign-language or alternate titles
 - **CORS / network** — the browser must reach Tautulli directly; ensure CORS headers allow the request if behind a reverse proxy
@@ -121,4 +120,4 @@ Download the latest release from [GitHub Releases](https://github.com/macokay/ta
 
 ## License
 
-&copy; 2026 Mac O Kay. Free to use and modify for personal, non-commercial use. Attribution appreciated if you share or build upon this work. Commercial use is not permitted.
+&copy; 2026 Mac O Kay. Licensed under the MIT License. See [LICENSE](LICENSE) for details.
