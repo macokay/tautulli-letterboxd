@@ -32,4 +32,6 @@ No server, no Node.js, no Python, no Docker — just a browser.
 5. **Export** — click **Fetch & Export CSV**. The file downloads automatically.
 6. **Import** — go to https://letterboxd.com/import/, upload `letterboxd_import.csv`, and confirm.
 
-> **Tip:** Check the *"Remove re-watches"* box if you only want each film to appear once in the export.
+> **Tip:** Check the *"Remove re-watches"* box if you only want each film to appear once in the export. The first watch is kept.
+
+Only films that Tautulli counts as watched are exported. Plays you stopped early are skipped, and the result message tells you how many.

@@ -104,7 +104,44 @@ async function tautulli(cmd, params = {}) {
 
 function fmt(ts) {
   if (!ts) return "";
-  return new Date(ts * 1000).toISOString().split("T")[0];
+  const d = new Date(ts * 1000);
+  const pad = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+// Turn Tautulli history rows into a Letterboxd CSV.
+// Only finished films count (watched_status 1). The oldest watch wins when
+// the same film shows up twice on one day, or when re-watches are removed.
+function buildExport(rows, dedupe) {
+  const finished = rows.filter(m => Number(m.watched_status) === 1);
+  const skippedUnfinished = rows.length - finished.length;
+  const when = m => m.date || m.stopped || 0;
+  const oldestFirst = [...finished].sort((a, b) => when(a) - when(b));
+
+  const seenDay = new Set();
+  let unique = oldestFirst.filter(m => {
+    const k = `${m.title}|${m.year}|${fmt(when(m))}`;
+    if (seenDay.has(k)) return false;
+    seenDay.add(k);
+    return true;
+  });
+
+  if (dedupe) {
+    const seenFilm = new Set();
+    unique = unique.filter(m => {
+      const k = `${m.title}|${m.year}`;
+      if (seenFilm.has(k)) return false;
+      seenFilm.add(k);
+      return true;
+    });
+  }
+
+  const csvRows = unique.map(m => {
+    const title = (m.title || "").replace(/"/g, '""');
+    return `"${title}",${m.year || ""},${fmt(when(m))}`;
+  });
+  const csv = ["Title,Year,WatchedDate", ...csvRows].join("\n");
+  return { csv, count: unique.length, skippedUnfinished, duplicates: finished.length - unique.length };
 }
 
 async function connect() {
@@ -149,7 +186,7 @@ async function exportCsv() {
 
   try {
     while (true) {
-      const params = { user_id: userId, media_type: "movie", length: pageSize, start: offset };
+      const params = { user_id: userId, media_type: "movie", grouping: 0, include_activity: 0, length: pageSize, start: offset };
       const s = $("start").value;
       const e = $("end").value;
       if (s) params.after  = s;
@@ -172,32 +209,21 @@ async function exportCsv() {
       return;
     }
 
-    // Always remove exact same-day duplicates (same title + year + date)
-    const seenDay = new Set();
-    let unique = movies.filter(m => {
-      const k = `${m.title}|${m.year}|${fmt(m.date || m.stopped)}`;
-      if (seenDay.has(k)) return false;
-      seenDay.add(k);
-      return true;
-    });
+    const result = buildExport(movies, $("dedupe").checked);
 
-    // Optionally remove re-watches (same title + year, any date)
-    if ($("dedupe").checked) {
-      const seenFilm = new Set();
-      unique = unique.filter(m => {
-        const k = `${m.title}|${m.year}`;
-        if (seenFilm.has(k)) return false;
-        seenFilm.add(k);
-        return true;
-      });
+    if (result.count === 0) {
+      showLog(
+        result.skippedUnfinished > 0
+          ? `⚠️ No finished films found. ${result.skippedUnfinished} unfinished play(s) were skipped.`
+          : "⚠️ No movies found for the selected date range.",
+        "warn"
+      );
+      btn.disabled = false;
+      btn.textContent = "⬇️  Fetch & Export CSV";
+      return;
     }
 
-    const csvRows = unique.map(m => {
-      const title = (m.title || "").replace(/"/g, '""');
-      return `"${title}",${m.year || ""},${fmt(m.date || m.stopped)}`;
-    });
-
-    const csv = ["Title,Year,WatchedDate", ...csvRows].join("\n");
+    const csv = result.csv;
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -206,9 +232,11 @@ async function exportCsv() {
     a.click();
     document.body.removeChild(a);
 
-    const dupes = movies.length - unique.length;
-    const dupeNote = $("dedupe").checked && dupes > 0 ? ` (${dupes} re-watch(es) removed)` : "";
-    showLog(`✅ Exported ${unique.length} movie(s)${dupeNote}.\n\nFile downloaded. Head to letterboxd.com/import to upload it.`);
+    const notes = [];
+    if (result.skippedUnfinished > 0) notes.push(`${result.skippedUnfinished} unfinished play(s) skipped`);
+    if (result.duplicates > 0) notes.push(`${result.duplicates} duplicate(s) removed`);
+    const note = notes.length ? ` (${notes.join(", ")})` : "";
+    showLog(`✅ Exported ${result.count} movie(s)${note}.\n\nFile downloaded. Head to letterboxd.com/import to upload it.`);
     $("lbLink").classList.remove("hidden");
   } catch (e) {
     showLog(`❌ Export error: ${e.message}`, "err");
