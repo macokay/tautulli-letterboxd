@@ -48,7 +48,7 @@
 
 ### Automatic
 
-1. Open [`tautulli-html.html`](https://github.com/macokay/tautulli-letterboxd/blob/main/tautulli-html.html) on GitHub and choose **Download raw file**.
+1. Download [`tautulli-html.html`](https://github.com/macokay/tautulli-letterboxd/releases/latest/download/tautulli-html.html) from the [latest release](https://github.com/macokay/tautulli-letterboxd/releases/latest).
 2. Open the downloaded file in any modern browser.
 
 ### Manual
@@ -96,7 +96,7 @@ Generates a CSV file compatible with [Letterboxd import](https://letterboxd.com/
 
 ## Updating
 
-Download [`tautulli-html.html`](https://github.com/macokay/tautulli-letterboxd/blob/main/tautulli-html.html) again and replace the existing file.
+Download [`tautulli-html.html`](https://github.com/macokay/tautulli-letterboxd/releases/latest/download/tautulli-html.html) from the [latest release](https://github.com/macokay/tautulli-letterboxd/releases/latest) again and replace the existing file.
 
 ---
 
