@@ -1,4 +1,4 @@
-// Run with: node --test tests/
+// Run with: node --test tests/*.test.js
 // Loads the script out of tautulli-html.html, so the page itself is what is tested.
 process.env.TZ = "Europe/Copenhagen";
 

@@ -21,4 +21,5 @@ jobs:
         with:
           node-version: "22"
       - run: node --version
-      - run: node --test tests/
+      # A glob, not the directory: Node 22 reads a directory argument as a file
+      - run: node --test tests/*.test.js
